@@ -1,6 +1,6 @@
 # Batch Track Rename
 
-Rename every visible track or only the tracks selected in LUNA. Preview your changes before applying them in one undoable transaction. The Add On ID is `com.fourdogslong.batch_track_rename`.
+Rename every visible track or only the tracks selected in LUNA. Preview your changes before applying them in one undoable transaction.
 
 ## Features
 
