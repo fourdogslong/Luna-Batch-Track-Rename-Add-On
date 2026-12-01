@@ -1,36 +1,30 @@
 # Batch Track Rename
 
-Rename every visible track or only the tracks selected in LUNA. Preview the changes before applying them in one undoable transaction. The Add On ID is `com.fourdogslong.batch_track_rename`.
-
-![Batch Track Rename showing a wide panel and alphabetic sequence preview](screenshots/batch-track-rename-wide.png)
+Rename every visible track or only the tracks selected in LUNA. Preview your changes before applying them in one undoable transaction. The Add On ID is `com.fourdogslong.batch_track_rename`.
 
 ## Features
 
-- Rename all visible tracks or only selected tracks, with a live preview.
-- Find and replace multiple comma or newline separated terms, with optional case-sensitive matching. Search for a literal space with a single space or `\s` among other terms.
-- Keep, remove, or replace punctuation and symbols with spaces; remove characters from either end or erase existing names.
-- Add custom prepend and append text, then add numeric or alphabetic sequences with a chosen position, separator, start value, and number width.
-- Save, edit, rename, and delete your own presets; import and export preset backups.
-- Choose a panel background and accent color, and optionally reset settings after renaming.
+**Find and clean names.** Find and replace several terms at once, with an option for case-sensitive matching. A single space or `\s` can match spaces. Remove punctuation, replace it with spaces, trim characters from either end, or erase the current names.
 
-## Screenshots
+**Build names with sequences.** Add your own prepend and append text, then number or letter tracks in sequence. Choose the sequence position, separator, start value, and number width. The previews below show the rename results.
 
-The panel adapts to the available sidebar width. These examples show different panel widths, accent colors, and the preset and settings windows.
+**Adaptive width.** The panel fits the available sidebar width. These compact, medium, and wide examples also show the live rename preview, and are displayed at the same height.
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/batch-track-rename-compact.png" width="260" alt="Compact panel with red accent and a rename preview"><br><sub>Compact panel with red accent</sub></td>
-    <td align="center"><img src="screenshots/batch-track-rename-light.png" width="340" alt="Light panel with green accent and track preview"><br><sub>Light panel with green accent</sub></td>
-    <td align="center"><img src="screenshots/batch-track-rename-wide.png" width="400" alt="Wide panel with alphabetic sequence preview"><br><sub>Wide panel with alphabetic sequence</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/batch-track-rename-presets.png" width="300" alt="Preset management window"><br><sub>Preset management and backup</sub></td>
-    <td align="center"><img src="screenshots/batch-track-rename-settings.png" width="300" alt="Settings window with accent and background options"><br><sub>Accent and panel settings</sub></td>
-    <td></td>
+    <td align="center"><img src="screenshots/batch-track-rename-compact.png" height="500" alt="Compact panel layout with red accent and rename preview"><br><sub>Compact · red accent</sub></td>
+    <td align="center"><img src="screenshots/batch-track-rename-light.png" height="500" alt="Medium panel layout with green accent and rename preview"><br><sub>Medium · green accent</sub></td>
+    <td align="center"><img src="screenshots/batch-track-rename-wide.png" height="500" alt="Wide panel layout with yellow accent and alphabetic sequence preview"><br><sub>Wide · yellow accent</sub></td>
   </tr>
 </table>
 
-Presets are saved in this Add On's browser storage; none are bundled. Export a JSON backup before replacing or updating the installed Add On, then import it afterward. LUNA clears browser storage when an installed package is replaced.
+**Presets.** Save your own rename setups, then load, edit, rename, or delete them. Import and export presets as JSON. Presets stay in LUNA's add-on storage, so export a backup before updating; LUNA clears that storage when an installed package is replaced.
+
+<p align="center"><img src="screenshots/batch-track-rename-presets.png" height="320" alt="Preset manager with import and export controls"></p>
+
+**Settings.** Choose an accent color and panel background, and set whether rename settings reset after renaming.
+
+<p align="center"><img src="screenshots/batch-track-rename-settings.png" height="320" alt="Settings for accent color, panel background, and reset behavior"></p>
 
 ## Build
 
