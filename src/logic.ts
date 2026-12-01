@@ -1,4 +1,5 @@
 export type SequenceMode = 'none' | 'numbers' | 'letters';
+export type SequenceSeparator = 'none' | 'space' | 'underscore' | 'hyphen';
 export type SpecialMode = 'keep' | 'remove' | 'space';
 
 export interface RenameSettings {
@@ -13,6 +14,8 @@ export interface RenameSettings {
   sequenceStart: number;
   sequenceWidth: number;
   sequencePosition: 'append' | 'prepend';
+  sequenceSeparator: SequenceSeparator;
+  prependText: string;
   appendText: string;
 }
 
@@ -21,11 +24,15 @@ export interface RenamePreviewRow { id: string; before: string; after: string }
 export const DEFAULT_SETTINGS: RenameSettings = {
   find: '', replace: '', caseSensitive: false, eraseAll: false, removeFirst: 0, removeLast: 0, specialMode: 'keep',
   sequenceMode: 'none', sequenceStart: 1, sequenceWidth: 2,
-  sequencePosition: 'append', appendText: '',
+  sequencePosition: 'append', sequenceSeparator: 'space', prependText: '', appendText: '',
 };
 
 export function parseTerms(value: string): string[] {
-  return [...new Set(value.split(/[\n,]+/).map((term) => term.trim()).filter(Boolean))];
+  if (/^[ \t]+$/.test(value)) return [' '];
+  return [...new Set(value.split(/[\n,]+/).map((term) => {
+    const trimmed = term.trim();
+    return trimmed === '\\s' ? ' ' : trimmed;
+  }).filter(Boolean))];
 }
 
 function escapeRegExp(value: string): string { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -63,12 +70,16 @@ export function renameName(name: string, settings: RenameSettings, sequenceIndex
     }
   }
   result = result.replace(/\s+/g, ' ').trim();
-  if (settings.appendText.trim()) result = `${settings.appendText.trim()}${result ? ' ' : ''}${result}`;
+  if (settings.prependText) result = `${settings.prependText}${result}`;
+  if (settings.appendText) result = `${result}${settings.appendText}`;
   if (settings.sequenceMode !== 'none' && sequenceIndex !== undefined) {
     const label = sequenceLabel(settings, sequenceIndex);
-    result = settings.sequencePosition === 'prepend' ? `${label} ${result}` : `${result}${result ? ' ' : ''}${label}`;
+    const separator = settings.sequenceSeparator === 'none' ? '' : settings.sequenceSeparator === 'underscore' ? '_' : settings.sequenceSeparator === 'hyphen' ? '-' : ' ';
+    result = settings.sequencePosition === 'prepend'
+      ? `${label}${result ? separator + result : ''}`
+      : `${result}${result ? separator : ''}${label}`;
   }
-  return result.trim();
+  return result;
 }
 
 /** Build a stable preview: sequence numbers follow the track order in the chosen scope. */
@@ -94,18 +105,53 @@ export async function applyRename(session: Luna.Session, tracks: readonly Luna.T
   return changed;
 }
 
-export interface SavedPreset { id: string; name: string; settings: RenameSettings }
+export interface SavedPreset { id: string; name: string; settings: RenameSettings; spacingVersion?: number }
 export const PRESET_STORAGE_KEY = 'com.uaudio.batch-track-renamer.presets.v1';
+export const PRESET_BACKUP_FORMAT = 'luna-batch-track-rename-presets';
+
+function normalizePresets(value: unknown): SavedPreset[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((p): p is SavedPreset => !!p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.settings === 'object' && p.settings !== null)
+    .map((p) => {
+      const saved = p.settings as Partial<RenameSettings>;
+      const settings = { ...saved };
+      if (p.spacingVersion !== 2) {
+        if (!Object.prototype.hasOwnProperty.call(saved, 'prependText')) {
+          const oldPrefix = typeof saved.appendText === 'string' ? saved.appendText.trim() : '';
+          settings.prependText = oldPrefix ? `${oldPrefix} ` : '';
+          settings.appendText = '';
+        } else {
+          const oldPrefix = typeof saved.prependText === 'string' ? saved.prependText.trim() : '';
+          const oldSuffix = typeof saved.appendText === 'string' ? saved.appendText.trim() : '';
+          settings.prependText = oldPrefix ? `${oldPrefix} ` : '';
+          settings.appendText = oldSuffix ? ` ${oldSuffix}` : '';
+        }
+      }
+      return { ...p, spacingVersion: 2, settings: { ...DEFAULT_SETTINGS, ...settings } };
+    });
+}
 
 export function readPresets(storage: Pick<Storage, 'getItem'>): SavedPreset[] {
   try {
     const value: unknown = JSON.parse(storage.getItem(PRESET_STORAGE_KEY) ?? '[]');
-    if (!Array.isArray(value)) return [];
-    return value.filter((p): p is SavedPreset => !!p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.settings === 'object' && p.settings !== null)
-      .map((p) => ({ ...p, settings: { ...DEFAULT_SETTINGS, ...p.settings } }));
+    return normalizePresets(value);
   } catch { return []; }
 }
 
 export function writePresets(storage: Pick<Storage, 'setItem'>, presets: readonly SavedPreset[]): void {
   storage.setItem(PRESET_STORAGE_KEY, JSON.stringify(presets));
+}
+
+export function createPresetBackup(presets: readonly SavedPreset[]): string {
+  return JSON.stringify({ format: PRESET_BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), presets }, null, 2);
+}
+
+export function parsePresetBackup(text: string): SavedPreset[] {
+  const value: unknown = JSON.parse(text);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('This file is not a Batch Track Rename preset backup.');
+  const backup = value as { format?: unknown; version?: unknown; presets?: unknown };
+  if (backup.format !== PRESET_BACKUP_FORMAT || backup.version !== 1 || !Array.isArray(backup.presets)) {
+    throw new Error('This file is not a supported Batch Track Rename preset backup.');
+  }
+  return normalizePresets(backup.presets);
 }

@@ -1,20 +1,20 @@
 {
-    "package_name": "Batch Track Rename",
-    "id": "com.fourdogslong.batch_track_rename",
-    "title": "Batch Track Rename",
-    "manufacturer": "fourdogslong",
-    "version": "0.1.4",
-    "description": "Find, replace, clean, sequence, and save reusable track rename presets.",
-    "categories": [
-        "Workflow",
-        "Editing"
-    ],
-    "sdk_version": "3.1.2",
-    "min_luna_version": "3.1.2",
-    "engines": [
-        "luna"
-    ],
-    "html": "index.html",
-    "icon": "icon.png",
-    "target": "browser"
+  "package_name": "Batch Track Rename",
+  "id": "com.fourdogslong.batch_track_rename",
+  "title": "Batch Track Rename",
+  "manufacturer": "fourdogslong",
+  "version": "0.1.34",
+  "description": "Batch rename LUNA tracks with find and replace, cleanup, custom text, sequences, live preview, and reusable presets.",
+  "categories": [
+    "Workflow",
+    "Editing"
+  ],
+  "sdk_version": "3.1.2",
+  "min_luna_version": "3.1.2",
+  "engines": [
+    "luna"
+  ],
+  "html": "index.html",
+  "icon": "icon.png",
+  "target": "browser"
 }

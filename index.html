@@ -14,21 +14,28 @@
       --copy: #dedede;
       --subtle: #a2a2a2;
       --active: #e5b747;
+      --button: #303030;
+      --button-hover: #343434;
+      --button-active: #414141;
+      --button-edge: var(--edge);
     }
+    :root[data-background="default"] { --surface: #363b3e; --field: #2b3033; --edge: #4c5356; --button: #3b4144; --button-hover: #454b4e; --button-active: #454b4e; --button-edge: #51585b; }
+    :root[data-background="light"] { --surface: #484c4f; --field: #383d40; --edge: #5a6164; --button: #4b5154; --button-hover: #5a6063; --button-active: #5a6063; --button-edge: #687073; }
+    :root[data-background="dark"] { --surface: #252525; --field: #1d1d1d; --edge: #3d3d3d; --button: #303030; --button-hover: #343434; --button-active: #414141; --button-edge: #3d3d3d; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 0; background: var(--surface); color: var(--copy); }
-    main { display: grid; gap: 0; width: 100%; padding: 7px 9px 10px; }
-    section { min-width: 0; padding: 9px 0; border-bottom: 1px solid var(--edge); }
+    body { margin: 0; min-width: 0; height: 100vh; height: 100dvh; overflow: hidden; background: var(--surface); color: var(--copy); }
+    main { display: grid; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto; gap: 0; width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: 7px 9px 10px; }
+    section { min-width: 0; min-height: 0; padding: 9px 0; border-bottom: 1px solid var(--edge); }
     section:first-child { padding-top: 2px; }
     section:last-of-type { border-bottom: 0; }
     h2 { margin: 0 0 7px; color: var(--subtle); font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
     .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     button, input, textarea, select { min-width: 0; color: var(--copy); font: inherit; }
-    button { border: 1px solid transparent; border-radius: 3px; background: transparent; padding: 6px 7px; cursor: pointer; }
-    button:hover:not(:disabled) { background: #343434; }
-    .scope button { height: 23px; border: 1px solid #3d3d3d; border-radius: 2px; background: #1d1d1d; padding: 0 6px; color: #f0f0f0; font: inherit; font-size: 11px; font-weight: 600; line-height: 21px; cursor: default; white-space: nowrap; }
-    .scope button:hover:not(:disabled) { background: #303030; }
-    .scope button.active { border-color: #666; background: #3a3a3a; color: #fff; }
+    button { border: 1px solid transparent; border-radius: 3px; background: transparent; padding: 6px 7px; cursor: default; }
+    button:hover:not(:disabled) { background: var(--button-hover); }
+    .scope button { height: 23px; border: 1px solid var(--button-edge); border-radius: 2px; background: var(--button); padding: 0 6px; color: var(--copy); font: inherit; font-weight: 500; line-height: 21px; cursor: default; white-space: nowrap; }
+    .scope button:hover:not(:disabled) { background: var(--button-hover); }
+    .scope button.active { border-color: color-mix(in srgb, var(--button-edge) 65%, #fff); background: var(--button-active); color: #fff; }
     button:disabled { opacity: .45; cursor: default; }
     label { display: block; margin: 0 0 4px; color: var(--subtle); font-size: 11px; }
     textarea, input[type="text"], input[type="number"], select {
@@ -39,32 +46,69 @@
     .field { min-width: 0; }
     .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-top: 7px; }
     .row.compact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .sequence-dependent.sequence-disabled { opacity: .45; }
     .check { display: flex; align-items: center; gap: 6px; min-height: 29px; color: var(--copy); }
     .check input { margin: 0; accent-color: var(--active); }
     .check label { margin: 0; color: var(--copy); }
-    #sequence-options { transition: opacity .12s; }
-    #sequence-options.disabled { opacity: .45; }
     .preset-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
-    .preset-actions button { border-color: var(--edge); background: #303030; padding: 5px 3px; white-space: nowrap; }
+    .scope button, .preset-actions button { border-color: var(--button-edge); background: var(--button); }
+    .preset-actions button { padding: 5px 3px; white-space: nowrap; }
+    #save-preset[aria-disabled="true"] { opacity: .45; }
+    .preset-transfer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+    .preset-transfer-actions button { border: 1px solid var(--button-edge); background: var(--button); padding: 4px 3px; }
+    .preset-update-note { margin: 5px 1px 0; color: var(--subtle); font-size: 10px; line-height: 1.35; }
     .preview-head { display: flex; justify-content: space-between; align-items: baseline; }
-    #preview { max-height: 28vh; overflow: auto; }
-    .preview-row { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); align-items: center; gap: 4px; padding: 5px 0; border-bottom: 1px solid #363636; font-size: 11px; }
+    #preview-section { display: flex; flex-direction: column; min-height: 0; }
+    #preview { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+    .preview-row { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); align-items: center; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--edge); font-size: 11px; }
     .preview-row span { min-width: 0; overflow-wrap: anywhere; }
     .preview-row .arrow { color: var(--subtle); text-align: center; }
     .preview-row .after { color: var(--active); }
     .empty { margin: 0; padding: 7px 0; color: var(--subtle); font-size: 11px; }
-    .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-top: 9px; }
-    #apply { border-color: #4b4b4b; background: #393939; font-weight: 500; }
-    #apply:hover:not(:disabled) { background: #464646; }
-    #reset-after-rename { justify-content: end; font-size: 11px; }
+    .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding-top: 9px; }
+    #apply { border-color: var(--button-edge); background: var(--button); font-weight: 500; }
+    #apply:hover:not(:disabled) { background: var(--button-hover); }
+    #settings-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--button-edge); background: var(--button); color: var(--copy); font-size: 17px; line-height: 1; }
+    #settings-button span { position: relative; top: -1px; }
+    #settings-button:hover:not(:disabled) { background: var(--button-hover); }
+    #reset-button { width: 28px; height: 28px; padding: 0; border: 1px solid var(--button-edge); background: var(--button); color: var(--copy); font-size: 15px; line-height: 26px; }
+    #reset-button:hover:not(:disabled) { background: var(--button-hover); }
+    #settings-dialog { width: min(270px, calc(100vw - 18px)); max-height: 76vh; margin: auto; padding: 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); color: var(--copy); box-shadow: 0 8px 24px #0008; }
+    #settings-dialog::backdrop { background: #0008; }
+    #presets-dialog { width: min(360px, calc(100vw - 18px)); max-height: 84vh; overflow: auto; margin: auto; padding: 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); color: var(--copy); box-shadow: 0 8px 24px #0008; }
+    #presets-dialog::backdrop { background: #0008; }
+    .presets-launch { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .presets-launch h2 { margin: 0; }
+    #open-presets { border: 1px solid var(--button-edge); background: var(--button); padding: 4px 8px; }
+    #open-presets:hover:not(:disabled) { background: var(--button-hover); }
+    #export-dialog { width: min(420px, calc(100vw - 18px)); max-height: 82vh; margin: auto; padding: 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); color: var(--copy); box-shadow: 0 8px 24px #0008; }
+    #export-dialog::backdrop { background: #0008; }
+    #export-json { min-height: 150px; max-height: 45vh; font-family: monospace; font-size: 10px; }
+    .export-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+    .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .settings-head strong { font-size: 11px; font-weight: 600; }
+    #close-settings { padding: 0 4px; color: var(--subtle); font-size: 16px; }
+    .settings-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 9px 0; color: var(--subtle); font-size: 10px; }
+    .settings-row select { width: 112px; padding: 4px 5px; font-size: 10px; }
+    .accent-palette { display: grid; grid-template-columns: repeat(4, 20px); gap: 6px; }
+    .accent-palette button { width: 20px; height: 20px; padding: 0; border: 1px solid #5a5a5a; border-radius: 3px; background: var(--swatch); }
+    .accent-palette button[aria-pressed="true"] { outline: 2px solid #eee; outline-offset: 1px; }
+    #reset-after-rename { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--edge); font-size: 11px; }
     #status { min-height: 0; padding-top: 0; color: var(--subtle); font-size: 10px; }
     #status:empty { display: none; }
     @media (max-width: 280px) {
       main { padding-right: 7px; padding-left: 7px; }
       .row { gap: 5px; }
       .preset-actions { gap: 2px; }
-      .actions { grid-template-columns: minmax(0, 1fr); }
-      #reset-after-rename { justify-content: start; }
+    }
+    @media (max-height: 700px) {
+      main { padding-top: 4px; padding-bottom: 5px; }
+      section { padding-top: 5px; padding-bottom: 5px; }
+      section:first-child { padding-top: 1px; }
+      .row { margin-top: 4px; }
+      .check { min-height: 24px; }
+      textarea { min-height: 34px; }
+      .actions { padding-top: 5px; }
     }
   </style>
 </head>
@@ -91,31 +135,52 @@
       <div class="check"><input id="erase-all" type="checkbox"><label for="erase-all">Erase all</label></div>
     </section>
     <section>
-      <div class="field"><label for="append-text">Text before name</label><input id="append-text" type="text"></div>
+      <div class="field"><label for="prepend-text">Prepend</label><input id="prepend-text" type="text"></div>
+      <div class="field" style="margin-top:7px"><label for="append-text">Append</label><input id="append-text" type="text"></div>
       <div class="row" id="sequence-options">
         <div class="field"><label for="sequence-mode">Sequence</label><select id="sequence-mode"><option value="none">Off</option><option value="numbers">Numbers</option><option value="letters">Letters</option></select></div>
-        <div class="field"><label for="sequence-position">Sequence position</label><select id="sequence-position"><option value="append">At end</option><option value="prepend">At beginning</option></select></div>
-        <div class="field"><label for="sequence-start">Start at</label><input id="sequence-start" type="number" min="1" step="1" value="1"></div>
-        <div class="field"><label for="sequence-width">Number width</label><select id="sequence-width"><option value="1">1 digit</option><option value="2" selected>2 digits</option><option value="3">3 digits</option><option value="4">4 digits</option></select></div>
+        <div class="field sequence-dependent"><label for="sequence-position">Sequence position</label><select id="sequence-position"><option value="append">At end</option><option value="prepend">At beginning</option></select></div>
+        <div class="field sequence-dependent"><label for="sequence-separator">Before sequence</label><select id="sequence-separator"><option value="none">Nothing</option><option value="space" selected>Space</option><option value="underscore">Underscore</option><option value="hyphen">Hyphen</option></select></div>
+        <div class="field sequence-dependent"><label for="sequence-width">Number width</label><select id="sequence-width"><option value="1">1 digit</option><option value="2" selected>2 digits</option><option value="3">3 digits</option><option value="4">4 digits</option></select></div>
+        <div class="field sequence-dependent"><label for="sequence-start">Start at</label><input id="sequence-start" type="number" min="1" step="1" value="1"></div>
       </div>
     </section>
     <section>
-      <h2>Presets</h2>
-      <select id="presets" aria-label="Saved presets"><option value="">No saved presets</option></select>
-      <div class="field" style="margin-top:6px"><label for="preset-name">Preset name</label><input id="preset-name" type="text"></div>
-      <div class="preset-actions"><button id="save-preset" type="button">Save as…</button><button id="rename-preset" type="button" disabled>Rename</button><button id="delete-preset" type="button" disabled>Delete</button></div>
-      <div id="preset-status" role="status" aria-live="polite"></div>
+      <div class="presets-launch"><h2>Presets</h2><button id="open-presets" type="button">Manage presets</button></div>
     </section>
-    <section>
+    <section id="preview-section">
       <div class="preview-head"><h2>Preview</h2><span id="preview-count"></span></div>
       <div id="preview"><p class="empty">No tracks in this session.</p></div>
     </section>
     <div class="actions">
-      <div class="check" id="reset-after-rename"><input id="reset-after-rename-input" type="checkbox"><label for="reset-after-rename-input">Reset settings after rename</label></div>
       <button id="apply" type="button" disabled>Rename tracks</button>
+      <button id="reset-button" type="button" title="Reset rename settings" aria-label="Reset rename settings">↺</button>
+      <button id="settings-button" type="button" title="Settings" aria-label="Settings"><span>⚙</span></button>
     </div>
     <div id="status" role="status" aria-live="polite"></div>
   </main>
+  <dialog id="presets-dialog" aria-labelledby="presets-title">
+    <div class="settings-head"><strong id="presets-title">Presets</strong><button id="close-presets" type="button" aria-label="Close presets">×</button></div>
+    <select id="presets" aria-label="Saved presets"><option value="">No saved presets</option></select>
+    <div class="field" style="margin-top:6px"><label for="preset-name">Preset name</label><input id="preset-name" type="text"></div>
+    <div class="preset-actions"><button id="save-preset" type="button">Create</button><button id="rename-preset" type="button" disabled>Rename</button><button id="delete-preset" type="button" disabled>Delete</button></div>
+    <div class="preset-transfer-actions"><button id="import-presets" type="button">Import</button><button id="export-presets" type="button">Export</button></div>
+    <p class="preset-update-note">Export presets before updating the Add On.</p>
+    <input id="preset-import-file" type="file" accept=".json,application/json" hidden>
+    <div id="preset-status" role="status" aria-live="polite"></div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-head"><strong id="settings-title">Settings</strong><button id="close-settings" type="button" aria-label="Close settings">×</button></div>
+    <div class="settings-row"><span>Accent color</span><div id="accent-palette" class="accent-palette" aria-label="Accent colors"></div></div>
+    <label class="settings-row" for="panel-background"><span>Panel background</span><select id="panel-background"><option value="default">Default</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <div class="check" id="reset-after-rename"><input id="reset-after-rename-input" type="checkbox"><label for="reset-after-rename-input">Reset settings after rename</label></div>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="settings-head"><strong id="export-title">Export presets</strong><button id="close-export" type="button" aria-label="Close export">×</button></div>
+    <p>Copy this backup, paste it into a text editor, and save it as a .json file.</p>
+    <textarea id="export-json" readonly aria-label="Preset backup JSON"></textarea>
+    <div class="export-actions"><button id="copy-export" type="button">Copy</button><button id="done-export" type="button">Done</button></div>
+  </dialog>
   <script src="vendor/luna.global.js"></script>
   <script src="dist/main.js"></script>
 </body>
